@@ -1,13 +1,13 @@
 # SQL Project: Student Course Registration
 
-Individual SQL project for the **Databases** course, Fall 2026.
+Group SQL project (2 students) for the **Databases** course, Fall 2026.
 
-## Student
+## Group members
 
-| | |
+| Name | Student ID |
 |---|---|
-| **Name** | Sarvar Rahimov |
-| **Student ID** | M2026201214 |
+| Sarvar Rahimov | M2026201214 |
+| Qureyş Qədirli | M2026201215 |
 
 ## DBMS used
 
