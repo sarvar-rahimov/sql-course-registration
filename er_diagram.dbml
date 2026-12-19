@@ -1,0 +1,57 @@
+Project sql_course_registration {
+  database_type: 'PostgreSQL'
+  Note: 'Final 3NF design. Students and courses have an M:N relationship through enrollments.'
+}
+
+Table departments {
+  dept_id INT [pk, not null]
+  dept_name VARCHAR(100) [not null, unique]
+  building VARCHAR(50) [not null]
+}
+
+Table instructors {
+  instructor_id INT [pk, not null]
+  full_name VARCHAR(100) [not null]
+  dept_id INT [not null]
+}
+
+Table students {
+  student_id VARCHAR(10) [pk, not null]
+  full_name VARCHAR(100) [not null]
+  email VARCHAR(100) [not null, unique]
+}
+
+Table student_phones {
+  student_id VARCHAR(10) [not null]
+  phone VARCHAR(20) [not null]
+
+  indexes {
+    (student_id, phone) [pk]
+  }
+}
+
+Table courses {
+  course_code VARCHAR(10) [pk, not null]
+  title VARCHAR(100) [not null]
+  credits INT [not null, check: `credits BETWEEN 1 AND 6`]
+  dept_id INT [not null]
+  instructor_id INT [not null]
+}
+
+Table enrollments {
+  student_id VARCHAR(10) [not null]
+  course_code VARCHAR(10) [not null]
+  semester VARCHAR(20) [not null]
+  grade INT [null, check: `grade BETWEEN 0 AND 100`]
+
+  indexes {
+    (student_id, course_code, semester) [pk]
+  }
+}
+
+Ref: departments.dept_id < instructors.dept_id
+Ref: departments.dept_id < courses.dept_id
+Ref: instructors.instructor_id < courses.instructor_id
+Ref: students.student_id < student_phones.student_id
+Ref: students.student_id < enrollments.student_id
+Ref: courses.course_code < enrollments.course_code
