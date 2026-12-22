@@ -51,3 +51,63 @@ FROM courses          AS c
 LEFT JOIN enrollments AS e ON e.course_code = c.course_code
 GROUP BY c.course_code, c.title
 ORDER BY student_count DESC, c.course_code;
+
+-- Q7: Ən azı 3 fərqli tələbəsi olan hər kursun orta qiymətini göstər.
+SELECT c.course_code,
+       c.title                      AS course_title,
+       COUNT(DISTINCT e.student_id) AS student_count,
+       ROUND(AVG(e.grade), 2)        AS average_grade
+FROM enrollments AS e
+JOIN courses     AS c ON c.course_code = e.course_code
+GROUP BY c.course_code, c.title
+HAVING COUNT(DISTINCT e.student_id) >= 3
+ORDER BY c.course_code;
+
+-- Q8: "Payız 2026" semestrində 3-dən çox kurs götürən tələbələri və kurs sayını göstər.
+SELECT s.student_id,
+       s.full_name,
+       COUNT(*) AS course_count
+FROM enrollments AS e
+JOIN students    AS s ON s.student_id = e.student_id
+WHERE e.semester = 'Payız 2026'
+GROUP BY s.student_id, s.full_name
+HAVING COUNT(*) > 3
+ORDER BY course_count DESC, s.student_id;
+
+-- Q9: Orta qiyməti bütün qiymətlərin ümumi ortasından yüksək olan tələbələri göstər.
+SELECT s.student_id,
+       s.full_name,
+       ROUND(AVG(e.grade), 2) AS average_grade
+FROM enrollments AS e
+JOIN students    AS s ON s.student_id = e.student_id
+GROUP BY s.student_id, s.full_name
+HAVING AVG(e.grade) > (SELECT AVG(grade) FROM enrollments)
+ORDER BY average_grade DESC, s.student_id;
+
+-- Q10: Hər tələbənin "Payız 2026" üzrə ümumi kreditini azalan sıra ilə göstər.
+-- Bu semestrdə qeydiyyatı olmayan tələbənin ümumi krediti 0-dır.
+SELECT s.student_id,
+       s.full_name,
+       COALESCE(SUM(c.credits), 0) AS total_credits
+FROM students         AS s
+LEFT JOIN enrollments AS e ON e.student_id = s.student_id
+                          AND e.semester = 'Payız 2026'
+LEFT JOIN courses     AS c ON c.course_code = e.course_code
+GROUP BY s.student_id, s.full_name
+ORDER BY total_credits DESC, s.student_id;
+
+-- Q11: S111 tələbəsinin CS101 kursunda "Payız 2026" qiymətini 55-dən 65-ə düzəlt.
+UPDATE enrollments
+SET grade = 65
+WHERE student_id = 'S111'
+  AND course_code = 'CS101'
+  AND semester = 'Payız 2026'
+  AND grade = 55
+RETURNING *;
+
+-- Q12: S113 tələbəsinin yalnız MATH101 kursu üzrə "Yaz 2026" qeydiyyatını sil.
+DELETE FROM enrollments
+WHERE student_id = 'S113'
+  AND course_code = 'MATH101'
+  AND semester = 'Yaz 2026'
+RETURNING *;
